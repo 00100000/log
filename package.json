@@ -1,0 +1,23 @@
+{
+  "name": "geforce",
+  "version": "1.0.0",
+  "description": "Uhhhhh",
+  "main": "app.js",
+  "scripts": {
+    "test": "node app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/00100000/Geforce.git"
+  },
+  "author": "00100000",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/00100000/Geforce/issues"
+  },
+  "homepage": "https://github.com/00100000/Geforce#readme",
+  "dependencies": {
+    "discord.js": "^13.8.1",
+    "dotenv-flow": "^3.2.0"
+  }
+}
