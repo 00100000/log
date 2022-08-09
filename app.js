@@ -19,6 +19,7 @@ client.once("ready", () => {
 
 client.on("messageCreate", message => {
 	if (message.author.bot) return;
+	console.log(`${message.author.tag} sent ${message.content} in ${message.guild.name}`);
 	message.channel.send(response[Math.floor(Math.random() * response.length)]);
 
 });
