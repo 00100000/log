@@ -1,21 +1,21 @@
 {
-  "name": "geforce",
+  "name": "alpha",
   "version": "1.0.0",
-  "description": "Uhhhhh",
+  "description": "",
   "main": "app.js",
   "scripts": {
     "test": "node app.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/00100000/Geforce.git"
+    "url": "git+https://github.com/00100000/alpha.git"
   },
   "author": "00100000",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/00100000/Geforce/issues"
+    "url": "https://github.com/00100000/alpha/issues"
   },
-  "homepage": "https://github.com/00100000/Geforce#readme",
+  "homepage": "https://github.com/00100000/alpha#readme",
   "dependencies": {
     "discord.js-selfbot-v13": "^2.5.0",
     "dotenv-flow": "^3.2.0"

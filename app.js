@@ -2,51 +2,32 @@
 
 require("dotenv-flow").config();
 const { Client } = require("discord.js-selfbot-v13");
-const { guildID, channelID, botID } = require("./config.json");
-//const { guildID, channelID, botID } = require("./testing.json");
+const { guildID, deleteID, editID, whitelist } = require("./config.json");
 
 const client = new Client({ checkUpdate: false });
 
+let editlog, deletelog;
 client.once("ready", () => {
 	console.log(`logged in as ${client.user.tag} in ${client.guilds.cache.size} server(s).`);
-	// stuff
-	let farm = client.guilds.cache.get(guildID).channels.cache.get(channelID);
-	// filters
-	const filter = response => { return response.author.id === botID };
+	client.user.setPresence({ status: "invisible" });
+	editlog = client.guilds.cache.get(guildID).channels.cache.get(editID);
+	deletelog = client.guilds.cache.get(guildID).channels.cache.get(deleteID);
+});
 
-	function interact() {
-		farm.send("*guess").then(() => {
-			const initColl = farm.createMessageCollector({ filter, time: 60000 });
+client.on("messageDelete", message => {
+	if (message.author.bot) return;
+	if (!whitelist.includes(message.channel.id)) return;
+	if (!message.content || message.content.length > 1800) return;
+	let now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
+	deletelog.send(`Deleted by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} EST: ${message.content}`);
+});
 
-			let searches = 0;
-			initColl.on("collect", message => {
-				if (message.content === "Guess a number between 1 - 1000") {
-					// binary search
-					let l = 1, r = 1000;
-					function bsearch() {
-						let mid = Math.floor((l + r) / 2);
-						searches++;
-						farm.send("" + mid).then(() => {
-							// bot response
-							const bsearchColl = farm.createMessageCollector({ filter, time: 5000 });
-							bsearchColl.on("collect", msg => {
-								if (msg.content.includes("Correctly")) l = r + 1;
-								else if (msg.content === "Guess Lower") r = mid - 1;
-								else if (msg.content === "Guess Higher") l = mid + 1;
-							});
-							bsearchColl.on("end", msg => {
-								if (searches >= 20) client.destroy();
-								if (l <= r) bsearch();
-							});
-						});
-					}
-					bsearch();
-				}
-			});
-			initColl.on("end", message => { interact(); });
-		});
-	}
-	interact();
+client.on("messageUpdate", (oldMessage, newMessage) => {
+	if (oldMessage.author.bot) return;
+	if (!whitelist.includes(oldMessage.channel.id)) return;
+	if (!oldMessage.content || oldMessage.content.length > 800 || !newMessage.content || newMessage.content.length > 800) return;
+	let now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
+	editlog.send(`Edited by ${oldMessage.author.tag}(${oldMessage.author.id}) in ${oldMessage.channel.name}(${oldMessage.channel.id}) at ${now} EST:\nOld Message: ${oldMessage.content}\nNew Message:\n${newMessage.content}`);
 });
 
 client.login(process.env.CLIENT_TOKEN);
