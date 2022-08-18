@@ -31,8 +31,8 @@ client.on("messageCreate", message => {
 		let errorlog = client.guilds.cache.get(guildID).channels.cache.get(errorID);
 		errorlog.send(e);
 	});
-	message.attachments.forEach(async attachment => {
-		await request.get(attachment.url)
+	message.attachments.forEach(attachment => {
+		request.get(attachment.url)
 		.on("error", console.error)
 		.pipe(fs.createWriteStream("./temp/" + attachment.name));
 		log.send(`${attachment.name} (${attachment.size / 1048576} MB)`);
