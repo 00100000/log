@@ -1,21 +1,21 @@
 {
-  "name": "alpha",
-  "version": "1.0.0",
-  "description": "",
+  "name": "log",
+  "version": "0.0.0",
+  "description": "discord.js selfbot that logs messages from servers and DMs to an external server",
   "main": "app.js",
   "scripts": {
     "test": "node app.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/00100000/alpha.git"
+    "url": "git+https://github.com/00100000/log.git"
   },
   "author": "00100000",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/00100000/alpha/issues"
+    "url": "https://github.com/00100000/log/issues"
   },
-  "homepage": "https://github.com/00100000/alpha#readme",
+  "homepage": "https://github.com/00100000/log#readme",
   "dependencies": {
     "discord.js": "^14.3.0",
     "discord.js-selfbot-v13": "^2.6.7",
