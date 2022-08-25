@@ -1,12 +1,14 @@
 "use strict";
 
 require("dotenv-flow").config();
-const request = require(`request`);
+const http = require(`https`);
 const fs = require(`fs`);
 const { Client } = require("discord.js-selfbot-v13");
+const djs = require('discord.js');
 const { guildID, deleteID, editID, attachmentsID, whitelistID } = require("./config.json");
 
 const client = new Client({ checkUpdate: false });
+const bot = new djs.Client({ intents: [djs.GatewayIntentBits.Guilds] });
 let whitelist = [];
 
 client.once("ready", () => {
@@ -14,61 +16,81 @@ client.once("ready", () => {
 	client.user.setPresence({ status: "invisible" });
 	// for attachments
 	if (!fs.existsSync("./temp")) fs.mkdirSync("./temp");
+
+});
+
+bot.once("ready", () => {
+	const logServer = bot.guilds.cache.get(guildID);
+	console.log(`logged in as ${bot.user.tag} in ${logServer.name}(${logServer.id}).`);
 	// set up log channels
-	const whitelistChannel = client.guilds.cache.get(guildID).channels.cache.get(whitelistID);
+	const whitelistChannel = bot.guilds.cache.get(guildID).channels.cache.get(whitelistID);
 	whitelistChannel.messages.fetch({ limit: 100, cache: false }).then(messages => {
 		messages.forEach(message => { whitelist.push(message.content); });
 	});
 });
 
 client.on("messageCreate", message => {
-	if (message.author) {
-		if (message.author.bot) return;
-		if (message.author.id === client.user.id) return;
+	if (!message.author) return;
+	if (message.author.bot) return;
+	if (message.author.id === client.user.id) return;
+	if (message.guild) {
+		if (!whitelist.includes(message.guild.id)) return;
+	} else {
+		if (!whitelist.includes(message.channel.id)) return;
 	}
-	if (!whitelist.includes(message.channel.id)) return;
 	if (message.attachments.size === 0) return;
-	const log = client.guilds.cache.get(guildID).channels.cache.get(attachmentsID);
+	const log = bot.guilds.cache.get(guildID).channels.cache.get(attachmentsID);
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
 	log.send(`Sent by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} EST:`);
 	message.attachments.forEach(attachment => {
 		if (attachment.size < 8 * 1048576) {
-			request.get(attachment.url)
-			.on("error", console.error)
-			.pipe(fs.createWriteStream("./temp/" + attachment.name));
-			log.send(`${attachment.name} (${attachment.size / 1048576} MB)`);
-			log.send({ files: [{
-					attachment: "./temp/" + attachment.name,
-					name: attachment.name
-				}]
-			}).then(() => {
-				fs.unlinkSync("./temp/" + attachment.name);
+			const file = fs.createWriteStream("./temp/" + attachment.name);
+			const request = http.get(attachment.url, response => {
+				response.pipe(file);
+				file.on("finish", () => {
+					log.send(`${attachment.name} (${attachment.size / 1048576} MB)`);
+					log.send({ files: [{
+							attachment: "./temp/" + attachment.name,
+							name: attachment.name
+						}]
+					}).then(() => {
+						fs.unlinkSync("./temp/" + attachment.name);
+						file.close();
+					});
+				});
 			});
 		}
 	});
 });
 
 client.on("messageDelete", message => {
-	if (message.author) {
-		if (message.author.bot) return;
-		if (message.author.id === client.user.id) return;
+	if (!message.author) return;
+	if (message.author.bot) return;
+	//if (message.author.id === client.user.id) return;
+	if (message.guild) {
+		if (!whitelist.includes(message.guild.id)) return;
+	} else {
+		if (!whitelist.includes(message.channel.id)) return;
 	}
-	if (!whitelist.includes(message.channel.id)) return;
-	const log = client.guilds.cache.get(guildID).channels.cache.get(deleteID);
+	const log = bot.guilds.cache.get(guildID).channels.cache.get(deleteID);
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
 	log.send(`Deleted by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} EST:\n${message.content}`.substring(0, 2000));
 });
 
 client.on("messageUpdate", (oldMessage, newMessage) => {
-	if (oldMessage.author) {
-		if (oldMessage.author.bot) return;
-		if (oldMessage.author.id === client.user.id) return;
+	if (!oldMessage.author) return;
+	if (oldMessage.author.bot) return;
+	//if (oldMessage.author.id === client.user.id) return;
+	if (oldMessage.guild) {
+		if (!whitelist.includes(oldMessage.guild.id)) return;
+	} else {
+		if (!whitelist.includes(oldMessage.channel.id)) return;
 	}
-	if (!whitelist.includes(oldMessage.channel.id)) return;
 	if (oldMessage.content === newMessage.content) return;
-	const log = client.guilds.cache.get(guildID).channels.cache.get(editID);
+	const log = bot.guilds.cache.get(guildID).channels.cache.get(editID);
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
 	log.send(`Edited by ${oldMessage.author.tag}(${oldMessage.author.id}) in ${oldMessage.channel.name}(${oldMessage.channel.id}) at ${now} EST:\nOld Message:\n${oldMessage.content}\nNew Message:\n${newMessage.content}`.substring(0, 2000));
 });
 
 client.login(process.env.CLIENT_TOKEN);
+bot.login(process.env.BOT_TOKEN);
