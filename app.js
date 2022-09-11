@@ -43,7 +43,7 @@ client.on("messageCreate", message => {
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
 	log.send(`Sent by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} EST:`);
 	message.attachments.forEach(attachment => {
-		if (attachment.size < 8 * 1048576) {
+		if (attachment.size <= 8 * 1048576) {
 			const file = fs.createWriteStream("./temp/" + attachment.name);
 			const request = http.get(attachment.url, response => {
 				response.pipe(file);
