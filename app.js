@@ -32,7 +32,9 @@ bot.once("ready", () => {
 client.on("messageCreate", message => {
 	if (!message.author) return;
 	if (message.author.bot) return;
-	if (message.author.id === client.user.id) return;
+	// DOESN'T IGNORE MESSAGES THE USER OF THIS PROGRAM SENDS WITH THE FOLLOWING LINE COMMENTED OUT
+	// if (message.author.id === client.user.id) return;
+	// (also useful to comment out if you want to give the bot commands in another channel later)
 	if (message.guild) {
 		if (!whitelist.includes(message.guild.id)) return;
 	} else {
@@ -66,7 +68,8 @@ client.on("messageCreate", message => {
 client.on("messageDelete", message => {
 	if (!message.author) return;
 	if (message.author.bot) return;
-	if (message.author.id === client.user.id) return;
+	// DOESN'T IGNORE MESSAGES THE USER OF THIS PROGRAM SENDS WITH THE FOLLOWING LINE COMMENTED OUT
+	// if (message.author.id === client.user.id) return;
 	if (message.guild) {
 		if (!whitelist.includes(message.guild.id)) return;
 	} else {
@@ -80,7 +83,8 @@ client.on("messageDelete", message => {
 client.on("messageUpdate", (oldMessage, newMessage) => {
 	if (!oldMessage.author) return;
 	if (oldMessage.author.bot) return;
-	if (oldMessage.author.id === client.user.id) return;
+	// DOESN'T IGNORE MESSAGES THE USER OF THIS PROGRAM SENDS WITH THE FOLLOWING LINE COMMENTED OUT
+	// if (oldMessage.author.id === client.user.id) return;
 	if (oldMessage.guild) {
 		if (!whitelist.includes(oldMessage.guild.id)) return;
 	} else {
