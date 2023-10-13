@@ -16,7 +16,6 @@ client.once("ready", () => {
 	client.user.setPresence({ status: "invisible" });
 	// for attachments
 	if (!fs.existsSync("./temp")) fs.mkdirSync("./temp");
-
 });
 
 bot.once("ready", () => {
@@ -43,14 +42,14 @@ client.on("messageCreate", message => {
 	if (message.attachments.size === 0) return;
 	const log = bot.guilds.cache.get(guildID).channels.cache.get(attachmentsID);
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
-	log.send(`Sent by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} EST:`);
+	log.send(`Sent by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} ET:`).then(() =>
 	message.attachments.forEach(attachment => {
 		if (attachment.size <= 25 * 1048576) {
 			const file = fs.createWriteStream("./temp/" + attachment.name);
 			const request = http.get(attachment.url, response => {
 				response.pipe(file);
 				file.on("finish", () => {
-					log.send(`${attachment.name} (${attachment.size / 1048576} MB)`);
+					log.send(`${attachment.name} (${attachment.size / 1048576} MB)`).then(() =>
 					log.send({ files: [{
 							attachment: "./temp/" + attachment.name,
 							name: attachment.name
@@ -58,11 +57,11 @@ client.on("messageCreate", message => {
 					}).then(() => {
 						fs.unlinkSync("./temp/" + attachment.name);
 						file.close();
-					});
+					}));
 				});
 			});
 		}
-	});
+	}));
 });
 
 client.on("messageDelete", message => {
@@ -77,7 +76,8 @@ client.on("messageDelete", message => {
 	}
 	const log = bot.guilds.cache.get(guildID).channels.cache.get(deleteID);
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
-	log.send(`Deleted by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} EST:\n${message.content}`.substring(0, 2000));
+	const createdAt = new Date(message.createdAt).toLocaleString("en-US", {timeZone: "America/New_York"});
+	log.send(`Deleted by ${message.author.tag}(${message.author.id}) in ${message.channel.name}(${message.channel.id}) at ${now} ET and originally sent at ${createdAt} ET:\n${message.content}`.substring(0, 2000));
 });
 
 client.on("messageUpdate", (oldMessage, newMessage) => {
@@ -93,7 +93,9 @@ client.on("messageUpdate", (oldMessage, newMessage) => {
 	if (oldMessage.content === newMessage.content) return;
 	const log = bot.guilds.cache.get(guildID).channels.cache.get(editID);
 	const now = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
-	log.send(`Edited by ${oldMessage.author.tag}(${oldMessage.author.id}) in ${oldMessage.channel.name}(${oldMessage.channel.id}) at ${now} EST:\nOld Message:\n${oldMessage.content}\nNew Message:\n${newMessage.content}`.substring(0, 2000));
+	const createdAt = new Date(oldMessage.createdAt).toLocaleString("en-US", {timeZone: "America/New_York"});
+	log.send(`Edited by ${oldMessage.author.tag}(${oldMessage.author.id}) in ${oldMessage.channel.name}(${oldMessage.channel.id}) at ${now} ET and originally sent at ${createdAt} ET:\nOld Message:\n${oldMessage.content}`.substring(0, 2000)).then(() =>
+	log.send(`New Message:\n${newMessage.content}`.substring(0, 2000)));
 });
 
 client.login(process.env.CLIENT_TOKEN);
